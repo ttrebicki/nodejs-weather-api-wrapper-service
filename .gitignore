@@ -1,0 +1,7 @@
+node_modules/
+
+# Secrets (API key, Redis connection string)
+.env
+
+# Local learning notes (not part of the solution)
+LEARNING.md
