@@ -23,26 +23,27 @@ An HTTP API that returns the weather for a city. It gets the data from a third-p
 
 ## Requirements
 
-- [Node.js](https://nodejs.org/) **22.18 or newer**. It runs the TypeScript files directly, without a build step. TypeScript itself is a dev dependency, used only for `npm run typecheck`.
+- [Node.js](https://nodejs.org/) **22.18 or newer**. It runs the TypeScript files directly, without a build step. TypeScript itself is a dev dependency, used only for `pnpm typecheck`.
+- [pnpm](https://pnpm.io/installation), the package manager used in this project.
 - [Redis](https://redis.io/)
 - A free [Visual Crossing](https://www.visualcrossing.com/weather-api) API key
 
 ## Setup
 
 ```bash
-npm install
+pnpm install
 ```
 
 ## Usage
 
 ```bash
-npm start
+pnpm start
 ```
 
 To check the types:
 
 ```bash
-npm run typecheck
+pnpm typecheck
 ```
 
 Implement the logic in `src/server.ts`.
