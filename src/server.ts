@@ -1,23 +1,6 @@
-import express from "express";
-import { config } from "./config.ts";
-import { LOG_MESSAGES } from "./messages.ts";
-import {
-  errorHandler,
-  notFoundHandler,
-  rateLimiter,
-  requestLogger,
-} from "./middleware.ts";
-import { getCity } from "./handlers.ts";
-
-const app = express();
-
-app.use(requestLogger);
-app.use(rateLimiter);
-
-app.get("/weather/:city", getCity);
-
-app.use(notFoundHandler);
-app.use(errorHandler);
+import { app } from "./app.ts";
+import { config } from "./config/env.ts";
+import { LOG_MESSAGES } from "./utils/messages.ts";
 
 app.listen(config.port, (error) => {
   if (error) {

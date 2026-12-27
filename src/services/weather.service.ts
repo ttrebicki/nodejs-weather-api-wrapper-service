@@ -1,16 +1,12 @@
-import type { Request, Response } from "express";
-import { config } from "./config.ts";
-import { fetchWeather } from "./api.ts";
-import { LOG_MESSAGES } from "./messages.ts";
-import client from "./redis.ts";
+import { config } from "../config/env.ts";
+import client from "../config/redis.ts";
+import { LOG_MESSAGES } from "../utils/messages.ts";
+import { fetchWeather, type Weather } from "./visual-crossing.ts";
 
 const TTL = 1800; // 30 minutes in seconds
 
-export const getCity = async (
-  req: Request<{ city: string }>,
-  res: Response,
-) => {
-  const city = req.params.city.toLowerCase().trim();
+export const getWeather = async (cityName: string): Promise<Weather> => {
+  const city = cityName.toLowerCase().trim();
   const cacheKey = `weather:city:${city}`;
   let cached;
 
@@ -22,7 +18,7 @@ export const getCity = async (
 
   if (cached) {
     console.log(LOG_MESSAGES.cacheHit(city));
-    return res.json(JSON.parse(cached));
+    return JSON.parse(cached);
   }
 
   console.log(LOG_MESSAGES.cacheMiss(city));
@@ -37,5 +33,5 @@ export const getCity = async (
     console.error(LOG_MESSAGES.cacheSaveFailed, err);
   }
 
-  res.json(result);
+  return result;
 };

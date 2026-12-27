@@ -1,6 +1,6 @@
 import { createClient } from "redis";
-import { config } from "./config.ts";
-import { LOG_MESSAGES } from "./messages.ts";
+import { config } from "./env.ts";
+import { LOG_MESSAGES } from "../utils/messages.ts";
 
 const client = createClient({
   url: config.redisUrl,

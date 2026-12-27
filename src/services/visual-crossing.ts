@@ -1,7 +1,15 @@
-import { config } from "./config.ts";
-import { FriendlyError } from "./errors.ts";
-import { CLIENT_MESSAGES, LOG_MESSAGES } from "./messages.ts";
-import { WeatherSchema } from "./validation.ts";
+import { z } from "zod";
+import { config } from "../config/env.ts";
+import { FriendlyError } from "../utils/errors.ts";
+import { CLIENT_MESSAGES, LOG_MESSAGES } from "../utils/messages.ts";
+
+const WeatherSchema = z.object({
+  resolvedAddress: z.string(),
+  currentConditions: z.object({
+    temp: z.number(),
+    conditions: z.string(),
+  }),
+});
 
 export const fetchWeather = async (city: string, apiKey: string) => {
   try {
@@ -47,3 +55,5 @@ export const fetchWeather = async (city: string, apiKey: string) => {
     });
   }
 };
+
+export type Weather = Awaited<ReturnType<typeof fetchWeather>>;

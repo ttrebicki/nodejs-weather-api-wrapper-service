@@ -1,12 +1,6 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { rateLimit } from "express-rate-limit";
-import { FriendlyError } from "./errors.ts";
-import { CLIENT_MESSAGES } from "./messages.ts";
-
-export const requestLogger: RequestHandler = (req, _, next) => {
-  console.log(req.method, req.url);
-  next();
-};
+import { FriendlyError } from "../utils/errors.ts";
+import { CLIENT_MESSAGES } from "../utils/messages.ts";
 
 export const notFoundHandler: RequestHandler = (_, res) => {
   res.status(404).json({ error: CLIENT_MESSAGES.notFound });
@@ -33,11 +27,3 @@ export const errorHandler = (
 
   res.status(500).json({ error: CLIENT_MESSAGES.internalError });
 };
-
-export const rateLimiter = rateLimit({
-  windowMs: 900_000,
-  limit: 100,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: { error: CLIENT_MESSAGES.rateLimitExceeded },
-});

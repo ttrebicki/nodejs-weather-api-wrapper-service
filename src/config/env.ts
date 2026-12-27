@@ -1,4 +1,4 @@
-import { LOG_MESSAGES } from "./messages.ts";
+import { LOG_MESSAGES } from "../utils/messages.ts";
 
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY;
