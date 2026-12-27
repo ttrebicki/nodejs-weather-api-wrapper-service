@@ -1,5 +1,4 @@
 node_modules/
-pnpm-lock.yaml
 
 # Secrets (API key, Redis connection string)
 .env
