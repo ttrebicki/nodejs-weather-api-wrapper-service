@@ -25,25 +25,75 @@ An HTTP API that returns the weather for a city. It gets the data from a third-p
 
 - [Node.js](https://nodejs.org/) **22.18 or newer**. It runs the TypeScript files directly, without a build step. TypeScript itself is a dev dependency, used only for `pnpm typecheck`.
 - [pnpm](https://pnpm.io/installation), the package manager used in this project.
-- [Redis](https://redis.io/)
+- [Redis](https://redis.io/), for example in [Docker](https://docs.docker.com/get-started/get-docker/)
 - A free [Visual Crossing](https://www.visualcrossing.com/weather-api) API key
 
 ## Setup
 
-```bash
-pnpm install
-```
+1. Install the packages:
+
+   ```bash
+   pnpm install
+   ```
+
+2. Create your settings file, then put your Visual Crossing key in `API_KEY`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Variable | Meaning |
+   |---|---|
+   | `PORT` | Port the server listens on. Optional, 3000 by default. |
+   | `API_KEY` | Your Visual Crossing API key |
+   | `API_URL` | Address of the Visual Crossing timeline API, without a slash at the end |
+   | `REDIS_URL` | Redis connection string |
+
+3. Start Redis. With Docker:
+
+   ```bash
+   docker run -d --name weather-redis -p 6379:6379 redis:8
+   ```
 
 ## Usage
+
+Start the server:
 
 ```bash
 pnpm start
 ```
 
-To check the types:
+Then ask for a city:
+
+```bash
+curl http://localhost:3000/weather/London
+```
+
+```json
+{"city":"london","temperature":6.2,"description":"Partially cloudy"}
+```
+
+The temperature is in degrees Celsius. Write a space in a city name as `%20`: `/weather/New%20York`.
+
+### Errors
+
+Every error is JSON with one field, for example `{"error":"Weather service unavailable"}`.
+
+| Status | When |
+|---|---|
+| 400 | The URL is not encoded correctly |
+| 404 | The city or the path does not exist |
+| 429 | More than 100 requests from one client in 15 minutes. `Retry-After` says how many seconds to wait. |
+| 500 | Unexpected error in this server |
+| 502 | Visual Crossing can't be reached, or it returned an error or unexpected data |
+| 504 | Visual Crossing did not answer within 5 seconds |
+
+### Cache
+
+Results stay in Redis for 30 minutes, and `London` and `london` share one entry. If Redis is down, the API still works, but every request calls Visual Crossing.
+
+### Type check
 
 ```bash
 pnpm typecheck
 ```
-
-Implement the logic in `src/server.ts`.
