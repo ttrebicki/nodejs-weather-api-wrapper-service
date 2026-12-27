@@ -25,4 +25,5 @@ export const LOG_MESSAGES = {
   weatherFetchFailed: "Failed to fetch weather.",
   weatherHttpError: (status: number) =>
     `Weather API responded with status ${status}`,
+  weatherTimeout: "Weather API did not answer in time",
 };

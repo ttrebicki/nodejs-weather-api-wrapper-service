@@ -1,8 +1,6 @@
-export class FriendlyError extends Error {
-  status: number;
+// Their messages are for the log. errorHandler decides what clients see.
+export class WeatherError extends Error {}
 
-  constructor(status: number, message: string, options?: ErrorOptions) {
-    super(message, options);
-    this.status = status;
-  }
-}
+export class CityNotFoundError extends WeatherError {}
+export class WeatherTimeoutError extends WeatherError {}
+export class WeatherUnavailableError extends WeatherError {}

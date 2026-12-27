@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { config } from "../config/env.ts";
-import { FriendlyError } from "../utils/errors.ts";
-import { CLIENT_MESSAGES, LOG_MESSAGES } from "../utils/messages.ts";
+import {
+  CityNotFoundError,
+  WeatherError,
+  WeatherTimeoutError,
+  WeatherUnavailableError,
+} from "../utils/errors.ts";
+import { LOG_MESSAGES } from "../utils/messages.ts";
 
 const WeatherSchema = z.object({
   resolvedAddress: z.string(),
@@ -20,14 +25,16 @@ export const fetchWeather = async (city: string, apiKey: string) => {
       { signal },
     );
 
+    // Only case we can get 400 by design of this app is when the city is not found
+    if (response.status === 400) {
+      throw new CityNotFoundError(
+        LOG_MESSAGES.weatherHttpError(response.status),
+      );
+    }
+
     if (!response.ok) {
-      // Only case we can get 400 by design of this app is when the city is not found
-      throw new FriendlyError(
-        response.status === 400 ? 404 : 502,
-        response.status === 400
-          ? CLIENT_MESSAGES.notFound
-          : CLIENT_MESSAGES.weatherUnavailable,
-        { cause: new Error(LOG_MESSAGES.weatherHttpError(response.status)) },
+      throw new WeatherUnavailableError(
+        LOG_MESSAGES.weatherHttpError(response.status),
       );
     }
 
@@ -40,17 +47,15 @@ export const fetchWeather = async (city: string, apiKey: string) => {
       description: data.currentConditions.conditions,
     };
   } catch (err) {
-    if (err instanceof FriendlyError) {
+    if (err instanceof WeatherError) {
       throw err;
     }
 
     if (err instanceof Error && err.name === "TimeoutError") {
-      throw new FriendlyError(504, CLIENT_MESSAGES.weatherTimeout, {
-        cause: err,
-      });
+      throw new WeatherTimeoutError(LOG_MESSAGES.weatherTimeout, { cause: err });
     }
 
-    throw new FriendlyError(502, LOG_MESSAGES.weatherFetchFailed, {
+    throw new WeatherUnavailableError(LOG_MESSAGES.weatherFetchFailed, {
       cause: err,
     });
   }

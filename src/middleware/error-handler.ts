@@ -1,9 +1,34 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { FriendlyError } from "../utils/errors.ts";
+import {
+  CityNotFoundError,
+  WeatherTimeoutError,
+  WeatherUnavailableError,
+} from "../utils/errors.ts";
 import { CLIENT_MESSAGES } from "../utils/messages.ts";
 
 export const notFoundHandler: RequestHandler = (_, res) => {
   res.status(404).json({ error: CLIENT_MESSAGES.notFound });
+};
+
+const getErrorResponse = (err: unknown) => {
+  if (err instanceof CityNotFoundError) {
+    return { status: 404, message: CLIENT_MESSAGES.notFound };
+  }
+
+  if (err instanceof WeatherTimeoutError) {
+    return { status: 504, message: CLIENT_MESSAGES.weatherTimeout };
+  }
+
+  if (err instanceof WeatherUnavailableError) {
+    return { status: 502, message: CLIENT_MESSAGES.weatherUnavailable };
+  }
+
+  // Malformed URIs, e.g. /weather/%ZZ
+  if (err instanceof URIError) {
+    return { status: 400, message: CLIENT_MESSAGES.invalidUrl };
+  }
+
+  return { status: 500, message: CLIENT_MESSAGES.internalError };
 };
 
 export const errorHandler = (
@@ -14,16 +39,6 @@ export const errorHandler = (
 ) => {
   console.error(err);
 
-  if (err instanceof FriendlyError) {
-    res.status(err.status).json({ error: err.message });
-    return;
-  }
-
-  // Malformed URIs, e.g. /weather/%ZZ
-  if (err instanceof URIError) {
-    res.status(400).json({ error: CLIENT_MESSAGES.invalidUrl });
-    return;
-  }
-
-  res.status(500).json({ error: CLIENT_MESSAGES.internalError });
+  const { status, message } = getErrorResponse(err);
+  res.status(status).json({ error: message });
 };
